@@ -19,6 +19,7 @@ class HealthResponse(BaseModel):
     llm_model: str
     llm_base_url: str
     qdrant_mode: str
+    qdrant_ready: bool
     sqlite_ready: bool
 
 

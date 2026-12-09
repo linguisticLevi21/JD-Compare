@@ -1,6 +1,7 @@
 import os
 import tempfile
 
+from app.core.config import get_settings
 from app.services.resume_parser import parse_resume
 from app.workflows.graph import run_resume_pilot
 
@@ -22,6 +23,8 @@ def analyze_resume_upload(
     jd_text: str,
 ) -> dict:
     """Validate an uploaded resume + JD, parse text, and run the analysis workflow."""
+    settings = get_settings()
+
     if not filename:
         raise ValueError("Resume filename is required.")
 
@@ -32,11 +35,18 @@ def analyze_resume_upload(
     if not file_bytes:
         raise ValueError("Uploaded resume file is empty.")
 
-    if len(file_bytes) > MAX_RESUME_SIZE_BYTES:
-        raise ResumeTooLargeError("Resume file must be smaller than 2 MB.")
+    if len(file_bytes) > settings.max_upload_bytes:
+        raise ResumeTooLargeError(
+            f"Resume file must be smaller than {settings.MAX_UPLOAD_MB} MB."
+        )
 
     if not jd_text or not jd_text.strip():
         raise ValueError("Job description text (jd_text) cannot be empty.")
+
+    if len(jd_text) > settings.MAX_JD_TEXT_LENGTH:
+        raise ValueError(
+            f"Job description exceeds maximum length of {settings.MAX_JD_TEXT_LENGTH:,} characters."
+        )
 
     temp_path = None
     try:

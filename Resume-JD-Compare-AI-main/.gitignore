@@ -21,6 +21,7 @@ venv/
 build/
 dist/
 wheels/
+node_modules/
 
 # Local vector database and generated data
 qdrant_data/

@@ -5,10 +5,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.health import health_check
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.db.sqlite import init_db
 from app.rag.vector_store import close_vector_store
+from app.schemas.api import HealthResponse
 
 
 @asynccontextmanager
@@ -77,6 +79,13 @@ def create_app() -> FastAPI:
         )
 
     application.include_router(api_router)
+    application.add_api_route(
+        "/health",
+        health_check,
+        methods=["GET"],
+        response_model=HealthResponse,
+        tags=["Health"],
+    )
     return application
 
 

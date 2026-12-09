@@ -46,7 +46,7 @@ def parse_resume(file_path: str) -> str:
 
     if not text:
         raise ValueError(
-            "No text found. The resume may be scanned or image-based."
+            "No text found in this document. It appears to be a scanned or image-based PDF — please upload a text-selectable PDF or DOCX."
         )
 
     return text

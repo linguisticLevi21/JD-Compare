@@ -1,0 +1,72 @@
+[
+  {
+    "id": "P01",
+    "label": "Python FastAPI Strong Match",
+    "expected_fit": "High",
+    "resume_text": "Name: Aarav Mehta\nSkills: Python, FastAPI, PostgreSQL, Docker, Pytest, Git\nExperience:\nBackend Engineer at CloudScale (2023-Present)\n- Built RESTful microservices with Python and FastAPI serving 50k daily requests.\n- Designed PostgreSQL schemas and wrote automated pytest suites.\nEducation:\nB.Tech Computer Science, 2023",
+    "jd_text": "Role: Python Backend Engineer\nCompany: FinStack\nRequired Skills: Python, FastAPI, PostgreSQL, Pytest, Git\nPreferred Skills: Docker"
+  },
+  {
+    "id": "P02",
+    "label": "MERN Stack Strong Match",
+    "expected_fit": "High",
+    "resume_text": "Name: Riya Sharma\nSkills: JavaScript, React, Node.js, Express, MongoDB, Tailwind CSS, Git\nExperience:\nFrontend Intern at PixelCraft (2024)\n- Developed responsive React and Tailwind CSS dashboards connected to Express REST APIs.\nProjects:\nBloodLink - Built full-stack MERN platform with React, Node.js, Express, and MongoDB.\nEducation:\nB.Tech IT, 2025",
+    "jd_text": "Role: Full-Stack MERN Developer\nCompany: LaunchPad Labs\nRequired Skills: React, Node.js, Express, MongoDB, JavaScript\nPreferred Skills: Tailwind CSS, Git"
+  },
+  {
+    "id": "P03",
+    "label": "Skills-Only Listed vs Practical",
+    "expected_fit": "Medium",
+    "resume_text": "Name: Kabir Verma\nSkills: Python, FastAPI, Kubernetes, PostgreSQL, Docker\nExperience:\nIT Support Intern at LocalTech (2024)\n- Resolved Windows desktop tickets and managed user accounts.\nEducation:\nB.Sc Computer Science, 2024",
+    "jd_text": "Role: Backend Platform Engineer\nCompany: InfraCore\nRequired Skills: Python, FastAPI, Kubernetes, PostgreSQL, Docker"
+  },
+  {
+    "id": "P04",
+    "label": "AI RAG Engineer Match",
+    "expected_fit": "High",
+    "resume_text": "Name: Neha Kapoor\nSkills: Python, LangGraph, Qdrant, FastAPI, Sentence Transformers, Pydantic\nProjects:\nResumePilot - Built a RAG pipeline using Qdrant, Sentence Transformers, FastAPI, and LangGraph with Pydantic validation.\nExperience:\nAI Intern at VectorMind (2024)\n- Implemented semantic search pipelines over Qdrant and Python.\nEducation:\nB.Tech AI & DS, 2025",
+    "jd_text": "Role: Junior AI Engineer\nCompany: NeuralSearch\nRequired Skills: Python, RAG, Qdrant, FastAPI, LangGraph\nPreferred Skills: Pydantic"
+  },
+  {
+    "id": "P05",
+    "label": "Domain Mismatch (Frontend -> Embedded C)",
+    "expected_fit": "Low",
+    "resume_text": "Name: Tanvi Rao\nSkills: HTML, CSS, JavaScript, React, Figma\nExperience:\nUI Developer at WebStudio (2023-2024)\n- Built landing pages in React and CSS.\nEducation:\nB.Des, 2023",
+    "jd_text": "Role: Embedded Firmware Engineer\nCompany: VoltDrive\nRequired Skills: C, C++, RTOS, STM32, SPI, I2C, Oscilloscope Debugging"
+  },
+  {
+    "id": "P06",
+    "label": "Data Analyst Match",
+    "expected_fit": "High",
+    "resume_text": "Name: Rohan Nair\nSkills: SQL, Python, Pandas, Power BI, Excel\nExperience:\nData Analyst at RetailPulse (2023-2025)\n- Wrote SQL queries and Python Pandas scripts to clean sales data.\n- Built Power BI executive dashboards.\nEducation:\nB.Com Analytics, 2023",
+    "jd_text": "Role: Data Analyst\nCompany: MetricFlow\nRequired Skills: SQL, Python, Pandas, Power BI\nPreferred Skills: Excel"
+  },
+  {
+    "id": "P07",
+    "label": "Java Spring vs Python FastAPI",
+    "expected_fit": "Low-Medium",
+    "resume_text": "Name: Vikram Joshi\nSkills: Java, Spring Boot, MySQL, Maven, Git\nExperience:\nSoftware Engineer at BankSys (2022-2024)\n- Built Java Spring Boot microservices backed by MySQL.\nEducation:\nB.E. Computer Engineering, 2022",
+    "jd_text": "Role: Python FastAPI Engineer\nCompany: PyServe\nRequired Skills: Python, FastAPI, PostgreSQL, Pydantic, Pytest\nPreferred Skills: Git"
+  },
+  {
+    "id": "P08",
+    "label": "ML Engineer Partial Match",
+    "expected_fit": "Medium",
+    "resume_text": "Name: Ananya Das\nSkills: Python, Scikit-learn, PyTorch, Pandas, NumPy\nProjects:\nChurn Predictor - Trained a Scikit-learn classification model on customer churn data using Pandas and NumPy.\nEducation:\nM.Sc Data Science, 2024",
+    "jd_text": "Role: ML Platform Engineer\nCompany: ScaleML\nRequired Skills: Python, PyTorch, Docker, Kubernetes, MLflow, AWS SageMaker"
+  },
+  {
+    "id": "P09",
+    "label": "DevOps Cloud Engineer",
+    "expected_fit": "High",
+    "resume_text": "Name: Siddharth Roy\nSkills: Docker, Kubernetes, Terraform, AWS, GitHub Actions, Linux\nExperience:\nDevOps Engineer at ShipFast (2023-Present)\n- Automated AWS infrastructure with Terraform and deployed containers on Kubernetes.\n- Maintained GitHub Actions CI/CD pipelines.\nEducation:\nB.Tech CSE, 2023",
+    "jd_text": "Role: Cloud DevOps Engineer\nCompany: OrbitOps\nRequired Skills: Docker, Kubernetes, Terraform, AWS, GitHub Actions\nPreferred Skills: Linux"
+  },
+  {
+    "id": "P10",
+    "label": "Fresh Grad Generalist vs Senior Role",
+    "expected_fit": "Low-Medium",
+    "resume_text": "Name: Ishaan Gupta\nSkills: C++, Python, SQL, Git, React\nProjects:\nTaskApp - Built a React and SQL todo app.\nEducation:\nB.Tech CSE, 2026 (Pursuing)",
+    "jd_text": "Role: Senior Staff Backend Architect (6+ years)\nCompany: MegaCorp\nRequired Skills: Go, Kafka, Cassandra, Kubernetes, Distributed Systems, 6+ years production experience"
+  }
+]

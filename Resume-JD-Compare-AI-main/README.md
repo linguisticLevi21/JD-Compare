@@ -1,207 +1,115 @@
-# ResumePilot AI
+# PrepOps — Evidence-Based Resume Intelligence, Scam Detector & Application Tracker
 
-An AI-powered resume and job-description analysis platform that helps job seekers understand role compatibility, identify evidence-backed skill gaps, and improve their resumes through advisory suggestions.
+**An API-first career workbench that pairs evidence-grounded resume matching and zero-fabrication bullet tailoring with recruitment scam detection, an application tracker, and a 9-tool MCP server.**
 
-**Live app:** https://resume-jd-compare-ai.streamlit.app/
+---
 
-## Features
+## The Problem: Placement & Job-Hunt Chaos
 
-- **Resume parsing:** Extract candidate information from PDF and DOCX files.
-- **Job description analysis:** Identify required and preferred skills, qualifications, experience, and responsibilities.
-- **AI resume matching:** Generate an evidence-based compatibility score and explanation.
-- **Skill evidence classification:** Distinguish demonstrated, listed, academic, and missing skills.
-- **RAG evidence retrieval:** Embed resume chunks and retrieve relevant evidence from Qdrant.
-- **Resume improvement suggestions:** Generate tailored summary, experience, and project suggestions.
-- **Application email drafting:** Generate a personalized email draft; the app does not send it automatically.
-- **LangGraph orchestration:** Coordinate the analysis workflow.
-- **MCP integration:** Provide standardized tool access to selected resume and candidate information.
-- **Technical analytics:** Track token usage, estimated model/API cost, and workflow metrics where available.
+Campus placements and job hunts break down in four predictable ways:
+1. **Generic AI tools fabricate skills:** Paste a JD into a standard LLM and it happily invents metrics or claims you know Kubernetes when you never touched it.
+2. **Skills-only resumes underperform:** Listing a keyword in a "Skills" section isn't proof—recruiters look for project and work evidence.
+3. **Fake recruitment scams:** Freshers constantly get hit with WhatsApp-only recruiters, "guaranteed placement" promises, and Rs 2,000 registration fees.
+4. **Deadline chaos:** Deadlines, OA links, and status updates get scattered across spreadsheets, browser tabs, and emails.
+
+PrepOps solves all four in one local-first or cloud-deployable workspace backed by **FastAPI**, **React**, **Groq (OpenAI-compatible)**, **Qdrant**, **SQLite**, and **MCP**.
+
+---
 
 ## Architecture
 
-### Production deployment
+```mermaid
+flowchart LR
+    React["React + Tailwind + TanStack Query"] -->|HTTPS / REST /api/*| FastAPI["FastAPI Backend (app/main.py)"]
+    Claude["Claude Desktop / MCP Inspector"] -->|stdio MCP| MCP["FastMCP Server (app/mcp/server.py)"]
 
-The production app is deployed as a single Streamlit Community Cloud application. The Streamlit entry point imports and calls the Python backend services and LangGraph workflow directly. There is no separately hosted FastAPI service in the current production deployment.
+    FastAPI --> Services["Pure Service Layer (app/services/*)"]
+    MCP --> Services
 
-```text
-                 User
-                  |
-                  v
-       Streamlit Community Cloud
-          frontend/app.py
-                  |
-          Direct Python calls
-                  |
-                  v
-       Backend services + LangGraph
-          |          |          |
-          v          v          v
-      Resume      Groq LLM   RAG pipeline
-      parsing                  |
-                               v
-                       Sentence Transformers
-                               |
-                               v
-                         Qdrant Cloud
-                  |
-                  v
-          Results + suggestions
+    Services --> Groq["Groq / OpenAI-Compatible LLM"]
+    Services --> Qdrant["Qdrant (resume_evidence & master_profile)"]
+    Services --> SQLite["SQLite (applications & status_history)"]
 ```
 
-**External services:** Groq provides LLM inference; Qdrant Cloud stores and retrieves vectorized resume evidence. These remain cloud services even though the application frontend and backend code run together on Streamlit Community Cloud.
+### Why SQL for State, Vector DB for Knowledge
 
-### Local development
+- **SQLite (`app/db/sqlite.py`) for state:** Tracked applications (`applications`) and lifecycle transitions (`status_history`) require ACID transactions, strict `status` enum constraints, foreign-key cascades, and exact date range queries (`GET /api/applications/deadlines?days=7`). Keeping state in SQLite also ensures the Application Tracker stays **100% functional even when Qdrant is down**.
+- **Qdrant (`app/rag/`) for knowledge:** Resume sections (`resume_evidence`) and project READMEs, internship notes, and certificates (`master_profile`) require semantic similarity search (`sentence-transformers/all-MiniLM-L6-v2`, 384 dimensions) with metadata filtering (`candidate_id`, `source_file`) and deterministic UUIDv5 IDs so re-uploads never duplicate chunks.
 
-FastAPI remains part of the repository and can be run locally for API development and testing. The Streamlit app can also call the backend Python functions directly when run locally.
+---
 
-## Technology Stack
+## Quick Start (Under 5 Commands)
 
-| Area | Technology |
+```powershell
+# 1. Configure server environment
+cp .env.example .env   # add your GROQ_API_KEY
+
+# 2. Install & start backend (port 8000)
+uv sync && uv run uvicorn app.main:app --reload
+
+# 3. Install & start React frontend (port 5173, in a second terminal)
+cd frontend && npm install && npm run dev
+```
+
+Open **http://localhost:5173** (Frontend) and **http://localhost:8000/docs** (Swagger API docs).
+
+For Docker Compose (`backend` + `qdrant`) or cloud deployment (Render/Railway + Vercel + Qdrant Cloud), see [docs/DEPLOY.md](docs/DEPLOY.md).
+
+---
+
+## Screenshots
+
+| Analyze & Compatibility | Scam Check |
 |---|---|
-| UI | Streamlit |
-| Backend services / local API | Python, FastAPI |
-| Workflow orchestration | LangGraph |
-| LLM inference | Groq API (configured model: `openai/gpt-oss-20b`) |
-| Embeddings | Sentence Transformers |
-| Vector database | Qdrant |
-| Data validation / schemas | Pydantic |
-| Tool integration | Model Context Protocol (MCP) |
-| Language | Python 3.12 |
-| Package manager | uv |
+| ![Analyze Screenshot](docs/screenshots/analyze.png) | ![Scam Check Screenshot](docs/screenshots/scam-check.png) |
 
-## Project Structure
+| Master Profile & Sourced Bullets | Applications Kanban & Deadlines |
+|---|---|
+| ![Master Profile Screenshot](docs/screenshots/master-profile.png) | ![Applications Screenshot](docs/screenshots/applications.png) |
 
-```text
-resume_pilot/
-├── backend/
-│   ├── api/
-│   ├── core/
-│   ├── mcp_server/
-│   ├── rag/
-│   ├── repositories/
-│   ├── schemas/
-│   ├── services/
-│   └── workflows/
-├── frontend/
-│   └── app.py
-├── src/
-├── data/
-├── pyproject.toml
-├── uv.lock
-├── .env.example
-└── README.md
-```
+*(Add captured screenshots under `docs/screenshots/` before publishing.)*
 
-## Run Locally
+---
 
-### Prerequisites
+## Evaluation: Match Score Variance & Zero-Fabrication Audit
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/)
-- A Groq API key
-- A Qdrant Cloud cluster and API key for cloud-backed vector storage (or configure local Qdrant storage for local experiments)
+Evaluated via `scripts/run_eval.py` across 10 resume/JD pairs (`data/eval/pairs.json`), running the matcher **3 times per pair** (`temperature=0`), plus a sourcing check on `tailor_profile_to_jd`:
 
-### 1. Clone the repository
+| ID | Pair | Expected | Run 1 | Run 2 | Run 3 | Mean | StdDev | Spread |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| P01 | Python FastAPI Strong Match | High | 93% | 80% | 88% | 87.0% | 5.35 | 13 |
+| P02 | MERN Stack Strong Match | High | 80% | 76% | 76% | 77.3% | 1.89 | 4 |
+| P03 | Skills-Only Listed vs Practical | Medium | 40% | 40% | 35% | 38.3% | 2.36 | 5 |
+| P04 | AI RAG Engineer Match | High | 96% | 96% | 81% | 91.0% | 7.07 | 15 |
+| P05 | Domain Mismatch (Frontend -> Embedded C) | Low | 0% | 0% | 0% | 0.0% | 0.00 | 0 |
+| P06 | Data Analyst Match | High | 93% | 85% | 93% | 90.3% | 3.77 | 8 |
+| P07 | Java Spring vs Python FastAPI | Low-Medium | 15% | 15% | 15% | 15.0% | 0.00 | 0 |
+| P08–P10 | Remaining pairs in `data/eval/pairs.json` | — | — | — | — | — | — | — |
 
-```bash
-git clone https://github.com/1930Saurabh/Resume-JD-Compare-AI.git
-cd Resume-JD-Compare-AI
-```
+- **Average run-to-run StdDev (`P01`–`P07`):** `2.92` (`P08`–`P10` hit Groq's 200k tokens-per-day free-tier cap during the live run; re-run `python scripts/run_eval.py` once daily quota resets).
+- **Tailor sourcing audit:** Both the live Master Profile run (`FastAPI` → `ownexa.md`, `React` → `bloodlink.md`, `Kubernetes` → `gaps`) and `tests/test_master_profile.py` confirmed **0 bullets lacking a source**.
 
-### 2. Install dependencies
+---
 
-```bash
-uv sync
-```
+## Limitations
 
-### 3. Configure environment variables
+- **LLM non-determinism:** Even at `temperature=0`, LLM JSON scoring can vary by several points between runs (as shown in the variance table above); treat match scores as directional estimates, not automated rejection rules.
+- **Exact-phrase evidence classifier:** `classify_skill_evidence` checks exact boundary-matched skill phrases in experience/projects—if the JD analyzer groups skills into a compound string (e.g. `"React, TypeScript"`), exact phrase matching can miss individual skills.
+- **Scanned PDFs:** PyMuPDF extracts embedded text only; image-only/scanned PDFs return a friendly `400` error asking for a text-selectable PDF or DOCX.
+- **Single-tenant local defaults:** Out of the box, SQLite and rate-limit counters are single-instance in-process stores (suitable for solo use or small free-tier deployments).
 
-Create a root-level `.env` file. Do not commit this file or share its values.
+---
 
-```env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-20b
+## Upstream Credit & What Changed vs Upstream
 
-# Use Qdrant Cloud:
-QDRANT_URL=https://your-cluster-url
-QDRANT_API_KEY=your_qdrant_api_key
+Forked from **[1930Saurabh/Resume-JD-Compare-AI](https://github.com/1930Saurabh/Resume-JD-Compare-AI)**.
 
-# Optional local Qdrant path when cloud credentials are not configured:
-QDRANT_PATH=./qdrant_data
-```
-
-The vector-store client uses Qdrant Cloud when both `QDRANT_URL` and `QDRANT_API_KEY` are set; otherwise it falls back to local Qdrant storage.
-
-### 4. Run the Streamlit application
-
-```bash
-uv run streamlit run frontend/app.py
-```
-
-Open http://localhost:8501.
-
-### 5. (Optional) Run the FastAPI service locally
-
-For API development, run this in a separate terminal:
-
-```bash
-uv run uvicorn backend.main:app --reload
-```
-
-If the FastAPI entry point is enabled in your checkout, its interactive API documentation is available at http://127.0.0.1:8000/docs. The deployed Streamlit app does not depend on a separately hosted FastAPI server.
-
-## Deploy to Streamlit Community Cloud
-
-The current production deployment uses Streamlit Community Cloud.
-
-1. Push the project to a GitHub repository.
-2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Create a new app and select this repository and the `main` branch.
-4. Set the **Main file path** to `frontend/app.py`.
-5. In the app settings, open **Secrets** and add the values below using TOML syntax:
-
-```toml
-GROQ_API_KEY = "your_groq_api_key"
-GROQ_MODEL = "openai/gpt-oss-20b"
-QDRANT_URL = "https://your-cluster-url"
-QDRANT_API_KEY = "your_qdrant_api_key"
-```
-
-6. Save the secrets and deploy. Streamlit installs dependencies from the repository's dependency configuration.
-7. After deployment, upload a test resume and run an analysis to verify LLM and Qdrant connectivity.
-
-Never commit API keys, paste them into source files, or include real credentials in screenshots or logs. If a key is exposed, revoke it and create a replacement.
-
-For more detailed deployment and troubleshooting notes, see [DEPLOYMENT.md](DEPLOYMENT.md).
-
-## AI Engineering Concepts Demonstrated
-
-- LLM integration and prompt engineering
-- Structured outputs and Pydantic validation
-- Retrieval-Augmented Generation (RAG)
-- Text embeddings and semantic search
-- Vector database indexing and filtered retrieval
-- LangGraph workflow orchestration
-- Model Context Protocol (MCP)
-- Evidence-grounded evaluation
-- Token usage and estimated cost tracking
-- Human-in-the-loop decision support
-
-## Important Notes
-
-- A missing skill means the submitted resume did not provide sufficient evidence; it does not prove the candidate lacks that skill.
-- Resume suggestions are advisory. The user reviews and decides whether to use them.
-- The original resume is not automatically modified.
-- Match scores are estimates, not guarantees of interviews or employment.
-- Application emails are drafts and are not automatically sent.
-- The user decides whether to proceed with an application; the score is not an automatic rejection rule.
-
-## Privacy and Disclaimer
-
-This project is intended for educational, portfolio, and demonstration purposes. Resumes contain personal information. Only upload documents to a deployment you trust, and avoid using real personal data in public demos. Review the privacy, retention, and security settings of the hosting and external AI services you use.
-
-## Author
-
-**Saurabh Sinha**
-
-Built as an AI engineering portfolio project.
+### What I Changed vs Upstream
+- **API-first refactoring:** Moved all business logic into a pure service layer (`app/services/*`) with Pydantic request/response schemas under `/api/*`, consistent `{"error", "detail"}` error shapes, and `app/core/config.py` (`BaseSettings`).
+- **Swappable LLM client:** Replaced import-time `groq.Groq(...)` initialization with a lazy, timeout-guarded `openai.OpenAI` client (`GROQ_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`).
+- **React + Tailwind frontend (`frontend/`):** Replaced Streamlit coupling with a Vite + React + TypeScript + Tailwind + React Router + TanStack Query UI featuring `WindowCard` styling.
+- **Fake/Scam JD Detector (`app/services/scam/`):** Added 9 deterministic regex/heuristic rules + verbatim-quote-verified LLM inspection + `0–100` risk scoring (`POST /api/scam-check`).
+- **Master Profile & Zero-Fabrication Tailor (`app/services/profile/`):** Added a dedicated `master_profile` Qdrant collection with deterministic UUIDv5 chunk IDs, similarity-threshold gap detection, prompt-injection sanitization, and source/number verification (`POST /api/profile/tailor`).
+- **SQLite Application Tracker (`app/db/` + `app/services/tracker/`):** Added `applications` and `status_history` tables, Kanban/Table UI, deadline tracking, and full CRUD REST routes.
+- **9-Tool FastMCP Server (`app/mcp/server.py`):** Added a `stdio` MCP server reusing the exact service layers with `stderr`/file structured logging and `docs/mcp_test_prompts.md`.
+- **Production Safety & Docs:** Added per-IP + daily global rate limits, upload/JD caps, `DELETE /api/data` ("Delete all my data"), Docker/Vercel deployment configs (`docs/DEPLOY.md`), `docs/DEMO_SCRIPT.md`, `docs/INTERVIEW_PREP.md`, and 21 automated `pytest` tests.

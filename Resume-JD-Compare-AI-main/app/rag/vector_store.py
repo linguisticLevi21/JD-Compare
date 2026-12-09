@@ -27,10 +27,10 @@ def get_qdrant_client() -> QdrantClient:
     if _client is not None:
         _client.close()
 
-    if settings.QDRANT_URL and settings.QDRANT_API_KEY:
+    if settings.QDRANT_URL:
         _client = QdrantClient(
             url=settings.QDRANT_URL,
-            api_key=settings.QDRANT_API_KEY,
+            api_key=settings.QDRANT_API_KEY or None,
         )
     else:
         _client = QdrantClient(path=settings.QDRANT_PATH)
@@ -169,3 +169,13 @@ def close_vector_store():
         _client.close()
         _client = None
         _client_key = None
+
+
+def check_qdrant_health() -> bool:
+    """Return True if Qdrant responds cleanly, False otherwise."""
+    try:
+        client = get_qdrant_client()
+        client.get_collections()
+        return True
+    except Exception:
+        return False
