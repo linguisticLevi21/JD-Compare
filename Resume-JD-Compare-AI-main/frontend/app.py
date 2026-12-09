@@ -20,7 +20,7 @@ st.set_page_config(
 cloud_secrets = {}
 
 try:
-    for key in ("GROQ_API_KEY", "GROQ_MODEL", "QDRANT_URL", "QDRANT_API_KEY"):
+    for key in ("GROQ_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "QDRANT_URL", "QDRANT_API_KEY"):
         if key in st.secrets:
             cloud_secrets[key] = st.secrets[key]
 except Exception:
@@ -32,10 +32,10 @@ for key, value in cloud_secrets.items():
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.core.llm import DEFAULT_GROQ_MODEL
-from backend.services.resume_parser import parse_resume
-from backend.workflows.graph import run_resume_pilot
-from backend.services.email_generator import generate_application_email
+from app.core.config import get_settings
+from app.services.resume_parser import parse_resume
+from app.workflows.graph import run_resume_pilot
+from app.services.email_generator import generate_application_email
 
 # ---------------- SESSION STATE ----------------
 
@@ -260,12 +260,12 @@ with st.sidebar:
     if groq_api_key_input.strip():
         os.environ["GROQ_API_KEY"] = groq_api_key_input.strip()
 
-    groq_model_input = st.text_input(
-        "Groq Model",
-        value=os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
+    llm_model_input = st.text_input(
+        "LLM Model",
+        value=os.getenv("LLM_MODEL", get_settings().LLM_MODEL),
     )
-    if groq_model_input.strip():
-        os.environ["GROQ_MODEL"] = groq_model_input.strip()
+    if llm_model_input.strip():
+        os.environ["LLM_MODEL"] = llm_model_input.strip()
 
     vector_mode = (
         "Qdrant Cloud"

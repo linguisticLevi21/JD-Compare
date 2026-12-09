@@ -13,6 +13,7 @@ dependencies = [
     "groq>=1.7.0",
     "langgraph>=1.2.24",
     "mcp[cli]>=1.0,<2.0",
+    "openai>=3.66.0",
     "portalocker>=4.4.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
@@ -41,3 +42,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
