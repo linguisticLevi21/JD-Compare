@@ -50,6 +50,7 @@ def test_api_health(monkeypatch, tmp_path):
     monkeypatch.setenv("SQLITE_DB_PATH", str(tmp_path / "test.db"))
     monkeypatch.setenv("FRONTEND_ORIGIN", "http://localhost:5173")
     monkeypatch.setenv("GROQ_API_KEY", "secret-should-not-leak")
+    monkeypatch.setenv("LLM_MODEL", "openai/gpt-oss-20b")
 
     app = create_app()
     with TestClient(app) as client:

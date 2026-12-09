@@ -1,15 +1,15 @@
-from sentence_transformers import SentenceTransformer
-
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 _model = None
 
 
 def get_embedding_model():
-    """Load the embedding model once and reuse it."""
+    """Load the embedding model lazily once and reuse it."""
     global _model
 
     if _model is None:
+        from sentence_transformers import SentenceTransformer
+
         _model = SentenceTransformer(MODEL_NAME)
 
     return _model

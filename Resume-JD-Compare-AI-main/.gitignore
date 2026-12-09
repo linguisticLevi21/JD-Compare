@@ -34,6 +34,7 @@ data/candidates/
 *.log
 tmp/
 temp/
+docs/
 
 # IDE and OS
 .vscode/
