@@ -14,7 +14,7 @@ st.set_page_config(
     page_title="ResumePilot AI",
     page_icon="🎯",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded" if not os.getenv("GROQ_API_KEY") else "collapsed"
 )
 
 cloud_secrets = {}
@@ -32,6 +32,7 @@ for key, value in cloud_secrets.items():
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from backend.core.llm import DEFAULT_GROQ_MODEL
 from backend.services.resume_parser import parse_resume
 from backend.workflows.graph import run_resume_pilot
 from backend.services.email_generator import generate_application_email
@@ -241,6 +242,43 @@ def action_card(title, description, content):
     </div>
     """, unsafe_allow_html=True)
 
+
+# ---------------- SIDEBAR CONFIGURATION ----------------
+
+with st.sidebar:
+    st.markdown("### Configuration")
+    st.caption(
+        "Keys entered here apply to this running session. "
+        "You can also configure them in a `.env` file."
+    )
+    groq_api_key_input = st.text_input(
+        "Groq API Key",
+        value=os.getenv("GROQ_API_KEY", ""),
+        type="password",
+        placeholder="gsk_...",
+    )
+    if groq_api_key_input.strip():
+        os.environ["GROQ_API_KEY"] = groq_api_key_input.strip()
+
+    groq_model_input = st.text_input(
+        "Groq Model",
+        value=os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
+    )
+    if groq_model_input.strip():
+        os.environ["GROQ_MODEL"] = groq_model_input.strip()
+
+    vector_mode = (
+        "Qdrant Cloud"
+        if os.getenv("QDRANT_URL") and os.getenv("QDRANT_API_KEY")
+        else f"Local Qdrant ({os.getenv('QDRANT_PATH', './qdrant_data')})"
+    )
+    st.info(f"Vector Store: {vector_mode}")
+
+if not os.getenv("GROQ_API_KEY"):
+    st.warning(
+        "GROQ_API_KEY is not set yet. Open the sidebar (top-left arrow) to paste "
+        "your Groq API key for this session, or add it to `Resume-JD-Compare-AI-main/.env`."
+    )
 
 # ---------------- HEADER ----------------
 

@@ -1,5 +1,5 @@
 
-import os
+from backend.core.llm import get_groq_model
 
 
 # USD per 1 million tokens.
@@ -28,7 +28,7 @@ def get_usage_metrics(response) -> dict:
     output_tokens = usage.completion_tokens
     total_tokens = usage.total_tokens
 
-    model = os.getenv("GROQ_MODEL", "")
+    model = get_groq_model()
 
     pricing = MODEL_PRICING.get(model)
 

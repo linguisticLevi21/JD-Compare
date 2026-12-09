@@ -1,23 +1,13 @@
 
 import json
-import os
 
-from dotenv import load_dotenv
-from groq import Groq
-
+from backend.core.llm import get_groq_client, get_groq_model
 from backend.schemas.resume import CandidateProfile
 from backend.services.usage_tracker import get_usage_metrics
 
-load_dotenv()
-
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-
-MODEL = os.getenv("GROQ_MODEL")
-
 
 def extract_candidate_profile(resume_text: str) -> dict:
-    if not os.getenv("GROQ_API_KEY"):
-        raise ValueError("GROQ_API_KEY is missing from .env")
+    client = get_groq_client()
 
     if not resume_text.strip():
         raise ValueError("Resume text cannot be empty.")
@@ -25,7 +15,7 @@ def extract_candidate_profile(resume_text: str) -> dict:
     schema = CandidateProfile.model_json_schema()
 
     response = client.chat.completions.create(
-        model=MODEL,
+        model=get_groq_model(),
         messages=[
             {
                 "role": "system",

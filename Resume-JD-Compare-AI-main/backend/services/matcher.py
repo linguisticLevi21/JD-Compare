@@ -1,20 +1,11 @@
 
 import json
-import os
 
-from dotenv import load_dotenv
-from groq import Groq
-
+from backend.core.llm import get_groq_client, get_groq_model
 from backend.schemas.resume import CandidateProfile
 from backend.schemas.job import JobProfile
 from backend.schemas.matching import MatchingResult
 from backend.services.usage_tracker import get_usage_metrics
-
-load_dotenv()
-
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-
-MODEL = os.getenv("GROQ_MODEL")
 
 
 
@@ -173,8 +164,7 @@ def match_resume_to_job(
     resume_evidence: dict | None = None,
 ) -> MatchingResult:
 
-    if not os.getenv("GROQ_API_KEY"):
-        raise ValueError("GROQ_API_KEY is missing from .env")
+    client = get_groq_client()
 
     if isinstance(candidate, dict):
         candidate = CandidateProfile.model_validate(candidate)
@@ -254,7 +244,7 @@ def match_resume_to_job(
     schema = MatchingResult.model_json_schema()
 
     response = client.chat.completions.create(
-        model=MODEL,
+        model=get_groq_model(),
         max_completion_tokens=8192,
         messages=[
             {

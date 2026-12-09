@@ -1,15 +1,9 @@
 
 import json
-import os
 
-from groq import Groq
-
+from backend.core.llm import get_groq_client, get_groq_model
 from backend.schemas.email import ApplicationEmail
 from backend.services.usage_tracker import get_usage_metrics
-
-
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL = os.getenv("GROQ_MODEL")
 
 
 def generate_application_email(
@@ -61,8 +55,9 @@ def generate_application_email(
     """
 
     try:
+        client = get_groq_client()
         response = client.chat.completions.create(
-            model=MODEL,
+            model=get_groq_model(),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
