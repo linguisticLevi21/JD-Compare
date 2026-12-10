@@ -3,7 +3,6 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_SYSTEM_PYTHON=1 \
-    TOKENIZERS_PARALLELISM=false \
     OMP_NUM_THREADS=1 \
     MALLOC_ARENA_MAX=2
 
@@ -15,8 +14,8 @@ COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 COPY app ./app
 
-RUN uv pip install --system --no-cache torch --index-url https://download.pytorch.org/whl/cpu && \
-    uv pip install --system --no-cache -r pyproject.toml
+RUN uv pip install --system --no-cache -r pyproject.toml && \
+    python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
 
 EXPOSE 8000
 
