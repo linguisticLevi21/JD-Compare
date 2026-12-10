@@ -228,3 +228,33 @@ def test_api_email_with_mocked_llm(monkeypatch, tmp_path):
     body = response.json()
     assert body["success"] is True
     assert body["application_email"]["recipient"] == "careers@acme.com"
+
+
+def test_cors_normalizes_trailing_slash_and_path(monkeypatch, tmp_path):
+    monkeypatch.setenv("SQLITE_DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv(
+        "FRONTEND_ORIGIN",
+        "https://jd-compare-h3ab.vercel.app/analyze, https://jd-compare.vercel.app/",
+    )
+
+    app = create_app()
+    with TestClient(app) as client:
+        resp1 = client.options(
+            "/api/analyze",
+            headers={
+                "Origin": "https://jd-compare-h3ab.vercel.app",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        resp2 = client.options(
+            "/api/analyze",
+            headers={
+                "Origin": "https://jd-compare.vercel.app",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+
+    assert resp1.status_code == 200
+    assert resp1.headers.get("access-control-allow-origin") == "https://jd-compare-h3ab.vercel.app"
+    assert resp2.status_code == 200
+    assert resp2.headers.get("access-control-allow-origin") == "https://jd-compare.vercel.app"

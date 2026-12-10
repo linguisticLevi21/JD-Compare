@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,12 +38,20 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        """Parse comma-separated CORS origins from FRONTEND_ORIGIN."""
-        origins = [
-            origin.strip()
-            for origin in self.FRONTEND_ORIGIN.split(",")
-            if origin.strip()
-        ]
+        """Parse and normalize comma-separated CORS origins from FRONTEND_ORIGIN."""
+        origins: list[str] = []
+        for raw in self.FRONTEND_ORIGIN.split(","):
+            item = raw.strip()
+            if not item:
+                continue
+            if item == "*":
+                origins.append(item)
+                continue
+            parsed = urlsplit(item)
+            if parsed.scheme and parsed.netloc:
+                origins.append(f"{parsed.scheme}://{parsed.netloc}")
+            else:
+                origins.append(item.rstrip("/"))
         return origins or ["http://localhost:5173"]
 
     @property
