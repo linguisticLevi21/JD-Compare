@@ -1,6 +1,7 @@
 import time
 from uuid import uuid4
 
+from app.rag.embeddings import MODEL_NAME
 from app.rag.pipeline import (
     analyze_resume_evidence,
     index_resume,
@@ -122,7 +123,7 @@ def index_resume_node(state: ResumePilotState) -> dict:
                     "candidate_id": candidate_id,
                     "total_chunks": result["total_chunks"],
                     "status": result["status"],
-                    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+                    "embedding_model": MODEL_NAME,
                     "vector_database": "Qdrant",
                     "vector_dimensions": 384,
                 },
