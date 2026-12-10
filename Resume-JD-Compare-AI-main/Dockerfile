@@ -4,7 +4,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_SYSTEM_PYTHON=1 \
     OMP_NUM_THREADS=1 \
-    MALLOC_ARENA_MAX=2
+    MALLOC_ARENA_MAX=2 \
+    FASTEMBED_CACHE_PATH=/app/.fastembed_cache \
+    HF_HOME=/app/.hf_cache
 
 WORKDIR /app
 
@@ -15,7 +17,8 @@ COPY src ./src
 COPY app ./app
 
 RUN uv pip install --system --no-cache -r pyproject.toml && \
-    python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
+    mkdir -p /app/.fastembed_cache /app/.hf_cache && \
+    python -c "from app.rag.embeddings import get_embedding_model; get_embedding_model()"
 
 EXPOSE 8000
 

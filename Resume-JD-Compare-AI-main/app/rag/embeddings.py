@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 _model = None
@@ -10,7 +13,21 @@ def get_embedding_model():
     if _model is None:
         from fastembed import TextEmbedding
 
-        _model = TextEmbedding(MODEL_NAME)
+        cache_dir = os.getenv("FASTEMBED_CACHE_PATH") or None
+        init_kwargs = {
+            "cache_dir": cache_dir,
+            "threads": 1,
+            "providers": ["CPUExecutionProvider"],
+            "enable_cpu_mem_arena": False,
+        }
+
+        if cache_dir and Path(cache_dir).exists() and any(Path(cache_dir).iterdir()):
+            try:
+                _model = TextEmbedding(MODEL_NAME, local_files_only=True, **init_kwargs)
+            except Exception:
+                _model = TextEmbedding(MODEL_NAME, **init_kwargs)
+        else:
+            _model = TextEmbedding(MODEL_NAME, **init_kwargs)
 
     return _model
 
